@@ -6,6 +6,7 @@ A calm, privacy-first dua companion. The first version is a static GitHub Pages 
 - Four selectable decorative prayer-mat themes.
 - Six starter themes: patience, provision, family, forgiveness, guidance, and protection.
 - Curated Qur'anic dua/verse excerpts with references and English meanings.
+- Name-personalized, app-composed English supplication wording shown separately from Qur’anic and hadith quotations.
 - Prominent dua activity dashboard: app sessions, dua texts prepared, auto-prepared texts, and days returned (browser-local).
 - Optional browser-based dua preparation mode that prepares a curated dua every 60 seconds while the page is open and visible.
 - Responsive, accessible HTML/CSS/JavaScript; no build step.
