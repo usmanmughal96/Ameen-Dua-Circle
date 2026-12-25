@@ -6,11 +6,12 @@ A calm, privacy-first dua companion. The first version is a static GitHub Pages 
 - Four selectable decorative prayer-mat themes.
 - Six starter themes: patience, provision, family, forgiveness, guidance, and protection.
 - Curated Qur'anic dua/verse excerpts with references and English meanings.
-- Local-only activity counters using browser storage.
+- Prominent dua activity dashboard: app sessions, dua texts prepared, auto-prepared texts, and days returned (browser-local).
+- Optional browser-based dua preparation mode that prepares a curated dua every 60 seconds while the page is open and visible.
 - Responsive, accessible HTML/CSS/JavaScript; no build step.
 
 ## Important integrity note
-AMEEN selects and displays dua content. Software does not make spiritual dua, possess niyyah, or perform worship. Counters therefore report app sessions and texts prepared—not prayers performed by a computer. Users remain responsible for their own worship and supplication.
+AMEEN selects and displays curated dua content. Its optional automated mode prepares and displays a different dua every 60 seconds while the page is open and visible; it pauses when the page is closed. Software does not make spiritual dua, possess niyyah, or perform worship. Counters report app sessions and content prepared—not prayers performed by a computer. Users remain responsible for their own worship and supplication.
 
 ## Privacy
 The current app has no server or analytics. Optional name and intention fields are not transmitted; the current version does not save their contents. Activity counters are stored locally in the visitor's browser and can be cleared by clearing site data.
