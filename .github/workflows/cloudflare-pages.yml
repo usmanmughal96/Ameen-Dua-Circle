@@ -20,6 +20,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Generate and validate LinkedIn social preview
+        run: |
+          npm install --no-save --no-package-lock sharp@0.33.5
+          node scripts/render-social-card.mjs
       - name: Validate app and private API
         run: |
           test -s index.html

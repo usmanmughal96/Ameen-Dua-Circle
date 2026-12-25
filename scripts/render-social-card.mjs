@@ -1,0 +1,13 @@
+import sharp from "sharp";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
+const source=resolve(root,"social-preview.svg");
+const output=resolve(root,"ameen-social-card.png");
+const image=sharp(source);
+const meta=await image.metadata();
+if(meta.width!==1200||meta.height!==630) throw new Error(`Social card must be 1200x630; got ${meta.width}x${meta.height}`);
+await image.png({compressionLevel:9,adaptiveFiltering:true}).toFile(output);
+const result=await sharp(output).metadata();
+if(result.format!=="png"||result.width!==1200||result.height!==630) throw new Error("Generated LinkedIn image failed validation");
+console.log("Generated LinkedIn social card:",result.width+"x"+result.height,result.format);
