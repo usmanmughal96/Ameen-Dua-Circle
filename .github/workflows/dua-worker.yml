@@ -1,0 +1,29 @@
+name: AMEEN Background Dua Worker
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ameen-background-dua-worker
+  cancel-in-progress: false
+
+jobs:
+  prepare-dua:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout AMEEN
+        uses: actions/checkout@v4
+      - name: Prepare scheduled dua entry
+        run: node scripts/dua-worker.cjs
+      - name: Save this run record
+        uses: actions/upload-artifact@v4
+        with:
+          name: ameen-dua-cycle-${{ github.run_number }}
+          path: worker-output/dua-cycle.json
+          retention-days: 14
