@@ -29,16 +29,15 @@ AMEEN automates the preparation and presentation of curated dua content. A sched
 - Do not add database credentials, API tokens or admin passwords to repository files. Store them only as GitHub Actions secrets / Cloudflare secrets.
 
 ## One-time Cloudflare setup
-1. Create a free Cloudflare account and create a D1 database named `ameen-dua-circle`.
-2. Copy its database ID into `wrangler.toml`, replacing `REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID`.
-3. Create a Cloudflare API token with permissions to manage Cloudflare Pages and D1 for this account.
-4. In GitHub repository **Settings → Secrets and variables → Actions**, add:
+1. Create a free Cloudflare account.
+2. Create a Cloudflare API token with permissions to manage Cloudflare Pages and D1 for this account. The workflow provisions the D1 database automatically.
+3. In GitHub repository **Settings → Secrets and variables → Actions**, add:
    - `CLOUDFLARE_API_TOKEN`
    - `CLOUDFLARE_ACCOUNT_ID`
    - `AMEEN_ADMIN_PASSWORD` (choose a strong, unique password; never commit it)
-5. Run the **Deploy AMEEN to Cloudflare Pages** workflow from the Actions tab, or push to `main`.
-6. The workflow creates the Pages project if needed, applies the D1 schema, sets the admin password as a Cloudflare Pages secret, and deploys the site.
-7. Open the deployment URL shown in the successful workflow / Cloudflare Pages dashboard. The private owner dashboard is at `/admin-private.html`.
+4. Run the **Deploy AMEEN to Cloudflare Pages** workflow from the Actions tab, or push to `main`.
+5. The workflow creates the Pages project and D1 database if needed, applies the D1 schema, sets the admin password as a Cloudflare Pages secret, and deploys the site.
+6. Open the deployment URL shown in the successful workflow / Cloudflare Pages dashboard. The private owner dashboard is at `/admin-private.html`.
 
 Cloudflare account setup and the initial D1 database creation are one-time external prerequisites; after those are complete, code changes and deployments are driven from GitHub Actions. No Vercel or Neon dependency is used by the new architecture.
 
