@@ -45,3 +45,12 @@ The starter collection uses short Qur'anic excerpts and references. Before expan
 - The on-device minute helper remembers its enabled state and resumes when the page is reopened. A separate GitHub Actions worker now runs on a 15-minute schedule and can operate while the website is closed; GitHub schedule timing is best-effort, not guaranteed.
 - The counter measures dua content prepared by the app, not worship performed by software.
 - Older history entries created before Arabic snapshots were saved may show an Arabic-text-unavailable note.
+
+
+## Optional owner analytics (consent-based)
+
+The app now offers a separate, explicit analytics consent for visitors who want to share their entered display name and basic app activity with the AMEEN owner dashboard. Only opted-in visitors are recorded. The app sends visit events, selected dua categories, Qur'anic reference identifiers, and whether content was prepared by the on-device helper. Personal intention text, personal dua wording, IP addresses, and email addresses are not intentionally collected by the app analytics endpoint.
+
+The owner dashboard is served at `/admin.html` on the Vercel deployment. The API uses the existing Neon database and requires the private `DATABASE_URL` environment variable plus an owner-only `AMEEN_ADMIN_PASSWORD` secret in Vercel. The browser app is still hosted on GitHub Pages and sends opted-in events to the Vercel API. Analytics is optional and separate from consent to local dua content preparation.
+
+To withdraw analytics consent, clear the site's AMEEN browser storage or use the analytics opt-out controls when provided. Existing visitors are asked for the new analytics consent before any analytics events are sent.
