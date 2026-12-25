@@ -46,3 +46,6 @@ The static interface can be opened locally, but remote private analytics require
 
 ## Content review
 The starter collection uses short Qur'anic excerpts and references. Verify Arabic text, diacritics, translation and references against a trusted Qur'an edition and seek qualified scholarly review. This app is not a fatwa service.
+
+
+Social sharing: the Cloudflare Pages build generates a validated 1200×630 PNG at `/ameen-social-card.png` from `social-preview.svg`; Open Graph and Twitter metadata point to that PNG. The service worker uses a versioned cache and network-first navigation so updated share metadata is not trapped behind an old HTML cache.
