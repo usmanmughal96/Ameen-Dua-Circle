@@ -5,5 +5,5 @@ pages_build_output_dir = "."
 [[d1_databases]]
 binding = "DB"
 database_name = "ameen-dua-circle"
-database_id = "00000000000000000000000000000000"
+database_id = "0ab23d22-4aad-424a-b25b-2355d1001841"
 migrations_dir = "migrations"
