@@ -19,8 +19,8 @@ button{background:var(--gold);border:0;border-radius:8px;padding:11px 15px;font-
 <p id="error" class="error"></p>
 </main><script>
 const $=s=>document.querySelector(s);const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function load(){ $("#error").textContent="";const r=await fetch("/api/public-stats",{cache:"no-store"});if(!r.ok)throw Error("Stats are not available yet. The Vercel API deployment may still be pending.");const d=await r.json();const s=d.summary;
-$("#stats").innerHTML=[["Consented users",s.total_users],["Recorded visits",s.total_visits],["Active · 7 days",s.active_7d],["Analytics opt-ins",s.consented_users]].map(x=>'<div class="stat"><b>'+esc(x[1])+'</b><span>'+x[0]+'</span></div>').join("");
+async function load(){ $("#error").textContent="";const r=await fetch("/api/public-stats",{cache:"no-store"});if(!r.ok)throw Error("Stats are not available yet. Check that the Cloudflare Pages deployment and D1 setup are complete.");const d=await r.json();const s=d.summary;
+$("#stats").innerHTML=[["Consented users",s.total_users],["Recorded visits",s.total_visits],["Active · 7 days",s.active_7d],["Consented users",s.consented_users]].map(x=>'<div class="stat"><b>'+esc(x[1])+'</b><span>'+x[0]+'</span></div>').join("");
 $("#events").innerHTML=d.events.length?d.events.map(x=>'<div class="row"><span>'+esc(x.activity_type.replaceAll("_"," "))+'</span><b>'+esc(x.total)+'</b></div>').join(""):'<p class="muted">No activity recorded yet.</p>';
 $("#categories").innerHTML=d.categories.length?d.categories.map(x=>'<div class="row"><span>'+esc(x.category)+'</span><b>'+esc(x.total)+'</b></div>').join(""):'<p class="muted">No category activity recorded yet.</p>';
 $("#updated").textContent="Updated "+new Date().toLocaleString();}
