@@ -1,30 +1,13 @@
-const json = (data, status=200) => new Response(JSON.stringify(data), {status, headers: {"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
-function safeEqual(a,b) {
-  const x = new TextEncoder().encode(a), y = new TextEncoder().encode(b);
-  let diff = x.length ^ y.length;
-  for (let i=0; i<Math.max(x.length,y.length); i++) diff |= (x[i] || 0) ^ (y[i] || 0);
-  return diff === 0;
-}
-export async function onRequestGet({request, env}) {
-  const supplied = request.headers.get("x-ameen-admin-key") || "";
-  const expected = env.AMEEN_ADMIN_PASSWORD || "";
-  if (!expected || !safeEqual(supplied, expected)) return json({error:"Unauthorized"}, 401);
-  if (!env.DB) return json({error:"Database is not configured"}, 503);
-  try {
-    const [summary, users, activity] = await Promise.all([
-      env.DB.prepare(`SELECT COUNT(*) AS total_users,
-        SUM(CASE WHEN last_seen_at >= datetime('now','-7 days') THEN 1 ELSE 0 END) AS active_7d,
-        SUM(CASE WHEN consent_analytics=1 THEN 1 ELSE 0 END) AS consented_users,
-        COALESCE(SUM(visit_count),0) AS total_visits FROM ameen_users`).first(),
-      env.DB.prepare(`SELECT id,display_name,first_seen_at,last_seen_at,visit_count,consent_analytics
-        FROM ameen_users WHERE consent_analytics=1 ORDER BY last_seen_at DESC LIMIT 200`).all(),
-      env.DB.prepare(`SELECT u.display_name,a.activity_type,a.category,a.content_reference,a.automated,a.created_at
-        FROM ameen_activity a JOIN ameen_users u ON u.id=a.user_id
-        WHERE u.consent_analytics=1 ORDER BY a.created_at DESC LIMIT 200`).all()
-    ]);
-    return json({summary, users:users.results || [], activity:activity.results || []});
-  } catch (error) {
-    console.error("AMEEN admin error", error);
-    return json({error:"Dashboard data unavailable"}, 500);
-  }
-}
+const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}});
+function safeEqual(a,b){const x=new TextEncoder().encode(a),y=new TextEncoder().encode(b);let d=x.length^y.length;for(let i=0;i<Math.max(x.length,y.length);i++)d|=(x[i]||0)^(y[i]||0);return d===0}
+function b64(bytes){let s="";for(const b of new Uint8Array(bytes))s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+async function signature(payload,secret){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);return b64(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(payload)))}
+async function validSession(request,secret){const cookie=request.headers.get("Cookie")||"",m=cookie.match(/(?:^|; )ameen_admin_session=([^;]+)/);if(!m)return false;const token=m[1],parts=token.split(".");if(parts.length!==2)return false;const expected=await signature(parts[0],secret);if(!safeEqual(parts[1],expected))return false;try{const raw=atob(parts[0].replace(/-/g,"+").replace(/_/g,"/"));const payload=JSON.parse(raw);return payload.exp>Date.now()}catch{return false}}
+async function dashboard(env){if(!env.DB)throw new Error("Database is not configured");const [summary,users,activity]=await Promise.all([
+env.DB.prepare(`SELECT COUNT(*) AS total_users,SUM(CASE WHEN last_seen_at>=datetime('now','-7 days') THEN 1 ELSE 0 END) AS active_7d,SUM(CASE WHEN consent_analytics=1 THEN 1 ELSE 0 END) AS consented_users,COALESCE(SUM(visit_count),0) AS total_visits FROM ameen_users`).first(),
+env.DB.prepare(`SELECT id,display_name,first_seen_at,last_seen_at,visit_count,consent_analytics FROM ameen_users WHERE consent_analytics=1 ORDER BY last_seen_at DESC LIMIT 200`).all(),
+env.DB.prepare(`SELECT u.display_name,a.activity_type,a.category,a.content_reference,a.automated,a.created_at FROM ameen_activity a JOIN ameen_users u ON u.id=a.user_id WHERE u.consent_analytics=1 ORDER BY a.created_at DESC LIMIT 200`).all()
+]);return {summary,users:users.results||[],activity:activity.results||[]}}
+export async function onRequestPost({request,env}){const expected=env.AMEEN_ADMIN_PASSWORD||"";if(!expected)return json({error:"Admin password is not configured"},503);try{const body=await request.json();if(!safeEqual(String(body.password||""),expected))return json({error:"Incorrect password"},401);const payload=b64(new TextEncoder().encode(JSON.stringify({exp:Date.now()+7*24*60*60*1000})));const token=payload+"."+await signature(payload,expected);return json({ok:true},200,{"set-cookie":"ameen_admin_session="+token+"; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800"})}catch{return json({error:"Sign-in failed"},400)}}
+export async function onRequestDelete({request}){return json({ok:true},200,{"set-cookie":"ameen_admin_session=; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=0"})}
+export async function onRequestGet({request,env}){const secret=env.AMEEN_ADMIN_PASSWORD||"";if(!secret||!await validSession(request,secret))return json({error:"Unauthorized"},401);try{return json(await dashboard(env))}catch(error){console.error("AMEEN admin error",error);return json({error:"Dashboard data unavailable"},500)}}
