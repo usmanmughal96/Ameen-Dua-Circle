@@ -27,5 +27,6 @@ export async function onRequestPost({request,env}){const origin=request.headers.
  }else{
    await env.DB.prepare("INSERT INTO ameen_users(display_name,client_id,email,identity_hash,consent_analytics,consent_version,consented_at,first_seen_at,last_seen_at,visit_count,dua_count,cloud_dua_enabled) VALUES(?,?,?,?,1,'email-identity-v1',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP,1,?,?)").bind(name,clientId,email||null,fingerprint,count,backgroundConsent?1:0).run();
  }
- return json({ok:true,recorded:true},200,origin);
+ const saved=await env.DB.prepare("SELECT dua_count,visit_count,first_seen_at,last_seen_at FROM ameen_users WHERE id=(SELECT id FROM ameen_users WHERE email=? COLLATE NOCASE ORDER BY id LIMIT 1)").bind(email).first();
+ return json({ok:true,recorded:true,stats:saved?{duas:Number(saved.dua_count)||0,visits:Number(saved.visit_count)||0,firstSeen:saved.first_seen_at||null,lastSeen:saved.last_seen_at||null}:null},200,origin);
  }catch(error){console.error("AMEEN tracking error",error);return json({error:"Could not record activity"},500,origin)}}
