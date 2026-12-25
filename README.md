@@ -36,3 +36,12 @@ The starter collection uses short Qur'anic excerpts and references. Before expan
 - Add a daily reflection experience without streak pressure or misleading spiritual metrics.
 - Add a transparent workflow health report and bounded recovery automation.
 - Consider secure accounts or email delivery only if a suitable privacy-preserving service is deliberately selected. GitHub Pages alone cannot securely store private user subscriptions or send arbitrary personalized emails.
+
+
+## Recent experience updates
+
+- The dua library now offers multiple Qur'anic supplications for each theme, rotating through the selected theme rather than repeating one line.
+- Recent history displays the Arabic text, English meaning, Qur'anic reference, personal wording, and preparation time.
+- The minute-based helper remembers its enabled state and resumes when the page is reopened. It prepares entries while the page is running; browsers do not execute a webpage continuously after it is closed, and background tabs may be throttled.
+- The counter measures dua content prepared by the app, not worship performed by software.
+- Older history entries created before Arabic snapshots were saved may show an Arabic-text-unavailable note.
