@@ -14,7 +14,7 @@ module.exports=async function(req,res){
   const sql=neon(process.env.DATABASE_URL);
   const rows=await sql`INSERT INTO ameen_users (display_name, consent_analytics, consent_version, consented_at, first_seen_at, last_seen_at, visit_count, client_id)
    VALUES (${name}, true, 'analytics-v1', NOW(), NOW(), NOW(), 1, ${clientId}::uuid)
-   ON CONFLICT (client_id) DO UPDATE SET display_name=EXCLUDED.display_name, consent_analytics=true, consent_version='analytics-v1', last_seen_at=NOW(), visit_count=ameen_users.visit_count + CASE WHEN ${eventType}='visit' THEN 1 ELSE 0 END
+   ON CONFLICT (client_id) WHERE client_id IS NOT NULL DO UPDATE SET display_name=EXCLUDED.display_name, consent_analytics=true, consent_version='analytics-v1', last_seen_at=NOW(), visit_count=ameen_users.visit_count + CASE WHEN ${eventType}='visit' THEN 1 ELSE 0 END
    RETURNING id`;
   await sql`INSERT INTO ameen_activity (user_id,activity_type,category,content_reference,automated) VALUES (${rows[0].id},${eventType},${category},${reference},${body.automated===true})`;
   return res.status(200).json({ok:true});
