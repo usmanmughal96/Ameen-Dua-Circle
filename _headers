@@ -8,5 +8,7 @@
   Expires: 0
 
 /ameen-og.png
-  Cache-Control: public, max-age=3600, must-revalidate
+  Content-Type: image/png
+  Cache-Control: public, max-age=0, must-revalidate
   X-Content-Type-Options: nosniff
+  X-Robots-Tag: all
