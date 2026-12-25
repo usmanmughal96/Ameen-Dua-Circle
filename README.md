@@ -1,6 +1,6 @@
 # AMEEN — A Dua Circle for Everyone
 
-A calm, privacy-first dua companion. The first version is a static GitHub Pages app: no AI API, no paid service, no account, and no backend.
+A calm dua companion with a scheduled GitHub Actions preparation worker. The site remains static and account-free: no AI API, no paid service, and no personal user database.
 
 ## What is included
 - Four selectable decorative prayer-mat themes.
@@ -10,14 +10,14 @@ A calm, privacy-first dua companion. The first version is a static GitHub Pages 
 - One combined start/pause control for the automated dua circle.
 - Local dua history: timestamps, category, name, source reference, and dedicated wording; up to 100 entries are retained in the visitor’s browser.
 - Prominent dua activity dashboard: app sessions, dua texts prepared, auto-prepared texts, and days returned (browser-local).
-- Optional browser-based dua preparation mode that prepares a curated dua every 60 seconds while the page is open and visible.
+- A GitHub Actions scheduled worker that prepares and logs one curated Qur’anic dua selection every 15 minutes, independently of whether anyone has the website open.\n- A separate optional on-device circle that prepares a dua every 60 seconds while that browser page is open.
 - Responsive, accessible HTML/CSS/JavaScript; no build step.
 
 ## Important integrity note
-AMEEN selects and displays curated dua content. Its optional automated mode prepares and displays a different dua every 60 seconds while the page is open and visible; it pauses when the page is closed. Software does not make spiritual dua, possess niyyah, or perform worship. Counters report app sessions and content prepared—not prayers performed by a computer. Users remain responsible for their own worship and supplication.
+AMEEN automates the preparation and presentation of curated dua content. A scheduled GitHub Actions worker runs independently of visitors’ devices and logs a selected Qur’anic dua entry every 15 minutes; GitHub may delay or skip scheduled runs, so this is not guaranteed continuous execution. The separate on-device circle runs only while its webpage is executing. Software does not make spiritual dua, possess niyyah, or perform worship. Logs and counters report content preparation—not prayers performed by a computer. Users remain responsible for their own worship and supplication.
 
 ## Privacy
-The current app has no server or analytics. Optional name and intention fields are not transmitted; the current version does not save their contents. Activity counters are stored locally in the visitor's browser and can be cleared by clearing site data.
+The app has no personal account system or user database. Optional name and intention fields are not transmitted. Personal counters and history are stored locally in each visitor’s browser. The scheduled worker log is a shared repository automation record, not a record for any individual.
 
 ## Run locally
 Open `index.html` in a modern browser. No dependencies or build process are required.
@@ -42,6 +42,6 @@ The starter collection uses short Qur'anic excerpts and references. Before expan
 
 - The dua library now offers multiple Qur'anic supplications for each theme, rotating through the selected theme rather than repeating one line.
 - Recent history displays the Arabic text, English meaning, Qur'anic reference, personal wording, and preparation time.
-- The minute-based helper remembers its enabled state and resumes when the page is reopened. It prepares entries while the page is running; browsers do not execute a webpage continuously after it is closed, and background tabs may be throttled.
+- The on-device minute helper remembers its enabled state and resumes when the page is reopened. A separate GitHub Actions worker now runs on a 15-minute schedule and can operate while the website is closed; GitHub schedule timing is best-effort, not guaranteed.
 - The counter measures dua content prepared by the app, not worship performed by software.
 - Older history entries created before Arabic snapshots were saved may show an Arabic-text-unavailable note.
